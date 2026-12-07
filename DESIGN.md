@@ -1,4 +1,3 @@
-cat > DESIGN.md <<'EOF'
 # Design notes
 
 ## 1. What the program remembers and what it recomputes
@@ -16,7 +15,7 @@ cat > DESIGN.md <<'EOF'
 
 **Why not save only fee, seed and the day count and replay them?** Replaying would give the
 same table, but resuming would cost as much time as all earlier sessions together, so the
-program would not really remember anything; the assignment forbids it. Replay would also
+program would not really remember anything, and the assignment forbids it. Replay would also
 silently depend on the exact code and numpy version used in earlier sessions. Saving the
 state makes resuming cost the same whatever the number of days already trained, and the file
 says what the agent knows. The test `test_resume_does_not_replay_old_days` checks that a
@@ -40,12 +39,12 @@ checkpoint and 3000 days in one go both print `q_sha256` `7ba4d3f10e32…` and
 
 | Failure | How the program handles it | Test |
 |---|---|---|
-| checkpoint missing | `CheckpointError` → "checkpoint not found", exit 2, no `--out` | `test_missing_checkpoint_is_an_error`, `test_missing_checkpoint_raises_checkpoint_error` |
-| checkpoint truncated, empty or not JSON | JSON parse fails → "damaged (not complete JSON)", exit 2 | `test_damaged_checkpoint_is_an_error`, `test_bad_checkpoint_raises_checkpoint_error` |
-| checkpoint valid JSON but altered | SHA-256 does not match → "damaged (checksum does not match)", exit 2 | same, case `flip` |
+| checkpoint missing | `CheckpointError`: "checkpoint not found", exit 2, no `--out` | `test_missing_checkpoint_is_an_error`, `test_missing_checkpoint_raises_checkpoint_error` |
+| checkpoint truncated, empty or not JSON | JSON parse fails: "damaged (not complete JSON)", exit 2 | `test_damaged_checkpoint_is_an_error`, `test_bad_checkpoint_raises_checkpoint_error` |
+| checkpoint valid JSON but altered | SHA-256 does not match: "damaged (checksum does not match)", exit 2 | same, case `flip` |
 | a JSON file that is not a checkpoint | "is not a shoplearn checkpoint", exit 2 | same, case `other_json` |
 | unknown format version | "has format version 99; this program reads version 1", exit 2 | `test_unknown_version_is_an_error` |
-| argument missing or out of range (fee, days, seed, alpha, half-life, epsilon, n-seeds; also `nan`) | argparse validator → one line, exit 2 | `test_bad_train_arguments`, `test_bad_compare_arguments` |
+| argument missing or out of range (fee, days, seed, alpha, half-life, epsilon, n-seeds; also `nan`) | argparse validator: one line, exit 2 | `test_bad_train_arguments`, `test_bad_compare_arguments` |
 | resume with fee, seed, alpha, half-life or epsilon not matching the file | "does not match the checkpoint", exit 2, `--out` not written or left unchanged | `test_resume_mismatch_is_an_error_and_writes_nothing`, `test_failed_resume_leaves_out_untouched` |
 | `--out` in a folder that does not exist | checked before training, exit 2 | `test_out_in_missing_folder_is_an_error` |
 
@@ -62,8 +61,3 @@ trainer, checkpoint, command line), the tests in `tests/`, the CI workflow  and 
 the template, ran every step on my own computer, checked that the tests pass and that a
 split run gives the same `q_sha256` as one run, and made the commits myself step by step.
 `lab08_core.py` is the instructor's file, unchanged.
-EOF
-
-git add README.md DESIGN.md
-git commit -m "Replace assignment text with project README; fill in DESIGN.md"
-git push
