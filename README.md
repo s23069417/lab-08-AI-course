@@ -81,3 +81,19 @@ prints one line on standard error, and does not write `--out`.
     tests/               pytest suite
     .github/workflows/   CI
     DESIGN.md            design notes
+
+## Options of `train`
+
+| option | meaning | allowed values | default |
+|---|---|---|---|
+| `--fee` | delivery fee (`order_fixed_cost`) | integer >= 0 | required |
+| `--days` | days to train in this run | integer >= 1 | required |
+| `--seed` | seed of the run | integer >= 0 | required |
+| `--out` | checkpoint file to write (may be the same as `--resume`) | path in an existing folder | required |
+| `--resume` | checkpoint to continue from | path | start fresh |
+| `--alpha` | step size of a pair's first update | in (0, 1] | 0.5 (saved value when resuming) |
+| `--half-life` | visits after which the step size halves | > 0, `inf` for a constant step | 50 (saved value when resuming) |
+| `--epsilon` | probability of a random legal order | in [0, 1] | 0.2 (saved value when resuming) |
+
+When resuming, `--fee` and `--seed` are required and must equal the saved values; `--alpha`,
+`--half-life` and `--epsilon` may be left out, and if given they must equal the saved values.
